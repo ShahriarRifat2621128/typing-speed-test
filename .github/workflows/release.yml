@@ -1,0 +1,83 @@
+name: Release v1.0.0
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v1.0.0'
+permissions:
+  contents: write
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create public release if needed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.0 || gh release create v1.0.0 --title "Typing Speed Test v1.0.0" --notes "Download the Android APK, Windows portable EXE, or Mac DMG below. No GitHub login is needed to download from this public release. Live web version: https://shahriarrifat2621128.github.io/typing-speed-test/"
+  android:
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build Android APK with Capacitor
+        run: |
+          npm install --no-save @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0
+          mkdir -p www
+          cp index.html www/index.html
+          npx cap init "Typing Speed Test" com.shahriarrifat.typingspeedtest --web-dir www
+          npx cap add android
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk TypingSpeedTest-Android-1.0.0.apk
+      - name: Upload APK to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 TypingSpeedTest-Android-1.0.0.apk --clobber
+  windows:
+    needs: create-release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Windows portable EXE with Electron
+        shell: bash
+        run: |
+          npm install
+          npx electron-builder --win portable --x64
+          ls dist
+      - name: Upload Windows build to release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 dist/*.exe --clobber
+  mac:
+    needs: create-release
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Mac DMG with Electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          npm install
+          npx electron-builder --mac dmg --x64 --arm64
+          ls dist
+      - name: Upload Mac build to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 dist/*.dmg --clobber
