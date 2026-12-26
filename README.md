@@ -34,3 +34,4 @@ Get the latest builds from the public release:
 - `index.html` — the whole web app in a single file, served by GitHub Pages from the `main` branch root
 - `main.js` + `package.json` — Electron wrapper for the Windows and Mac builds
 - `.github/workflows/release.yml` — GitHub Actions workflow that builds the Android APK (Capacitor), Windows EXE and Mac DMG and publishes them to the public `v1.0.0` release
+Also available in the same release, in every other form: **web app ZIP** (`TypingSpeedTest-Web-1.0.0.zip`), **tar.gz** (`TypingSpeedTest-Web-1.0.0.tar.gz`), **single-file HTML** (`TypingSpeedTest-1.0.0.html` — open it in any browser), **Windows ZIP**, **Mac ZIP** (Intel and Apple Silicon), and **Linux AppImage / tar.gz**. Download whichever form suits you — no login needed.
