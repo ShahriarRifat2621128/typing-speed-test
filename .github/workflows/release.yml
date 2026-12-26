@@ -15,7 +15,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.0.0 || gh release create v1.0.0 --title "Typing Speed Test v1.0.0" --notes "Download in any form below: Android APK, Windows EXE/ZIP, Mac DMG/ZIP, Linux AppImage, or the web app ZIP/tar.gz. No GitHub login is needed to download from this public release. Live web version: https://shahriarrifat2621128.github.io/typing-speed-test/"
+          gh release view v1.0.0 || gh release create v1.0.0 --title "Typing Speed Test v1.0.0" --notes "Download in any form below: Android APK, Windows EXE/ZIP, Mac DMG/ZIP, Linux AppImage/tar.gz, or the web app ZIP/tar.gz/HTML. No GitHub login is needed. Live: https://shahriarrifat2621128.github.io/typing-speed-test/"
   web-zip:
     needs: create-release
     runs-on: ubuntu-latest
@@ -28,8 +28,7 @@ jobs:
           zip -r TypingSpeedTest-Web-1.0.0.zip typing-speed-test
           tar -czf TypingSpeedTest-Web-1.0.0.tar.gz typing-speed-test
           cp index.html TypingSpeedTest-1.0.0.html
-          ls -lh TypingSpeedTest-*
-      - name: Upload web packages to release
+      - name: Upload web packages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload v1.0.0 TypingSpeedTest-Web-1.0.0.zip TypingSpeedTest-Web-1.0.0.tar.gz TypingSpeedTest-1.0.0.html --clobber
@@ -48,15 +47,12 @@ jobs:
       - name: Build Android APK with Capacitor
         run: |
           npm install --no-save @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/android@^6.0.0
-          mkdir -p www
-          cp index.html www/index.html
+          mkdir -p www && cp index.html www/index.html
           npx cap init "Typing Speed Test" com.shahriarrifat.typingspeedtest --web-dir www
-          npx cap add android
-          npx cap sync android
-          cd android && ./gradlew assembleDebug
-          cd ..
+          npx cap add android && npx cap sync android
+          cd android && ./gradlew assembleDebug && cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk TypingSpeedTest-Android-1.0.0.apk
-      - name: Upload APK to release
+      - name: Upload APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload v1.0.0 TypingSpeedTest-Android-1.0.0.apk --clobber
@@ -68,13 +64,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build Windows portable EXE and ZIP with Electron
+      - name: Build Windows EXE and ZIP
         shell: bash
         run: |
           npm install
-          npx electron-builder --win portable zip --x64
+          npx electron-builder --win portable zip --x64 --publish never
           ls dist
-      - name: Upload Windows builds to release
+      - name: Upload Windows builds
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -87,14 +83,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build Mac DMG and ZIP with Electron
+      - name: Build Mac DMG and ZIP
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install
-          npx electron-builder --mac dmg zip --x64 --arm64
+          npx electron-builder --mac dmg zip --x64 --arm64 --publish never
           ls dist
-      - name: Upload Mac builds to release
+      - name: Upload Mac builds
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload v1.0.0 dist/*.dmg dist/*.zip --clobber
@@ -106,12 +102,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build Linux AppImage and tar.gz with Electron
+      - name: Build Linux AppImage and tar.gz
         run: |
           npm install
-          npx electron-builder --linux AppImage tar.gz --x64
+          npx electron-builder --linux AppImage tar.gz --x64 --publish never
           ls dist
-      - name: Upload Linux builds to release
+      - name: Upload Linux builds
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload v1.0.0 dist/*.AppImage dist/*.tar.gz --clobber
