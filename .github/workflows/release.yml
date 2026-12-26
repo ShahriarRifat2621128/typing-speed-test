@@ -68,8 +68,11 @@ jobs:
         shell: bash
         run: |
           npm install
-          npx electron-builder --win portable zip --x64 --publish never
+          npx electron-builder --win portable --x64 --publish never
           ls dist
+      - name: Zip Windows app
+        shell: pwsh
+        run: Compress-Archive -Path dist/win-unpacked/* -DestinationPath dist/TypingSpeedTest-Windows-1.0.0.zip -Force
       - name: Upload Windows builds
         shell: bash
         env:
@@ -88,7 +91,9 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install
-          npx electron-builder --mac dmg zip --x64 --arm64 --publish never
+          npx electron-builder --mac dmg --x64 --arm64 --publish never
+          ls dist
+          for d in dist/mac dist/mac-arm64; do if [ -d "$d" ]; then arch=$(basename "$d" | sed 's/mac-//;s/^mac$/x64/'); ditto -c -k --keepParent "$d/TypingSpeedTest.app" "dist/TypingSpeedTest-Mac-1.0.0-$arch.zip"; fi; done
           ls dist
       - name: Upload Mac builds
         env:
@@ -105,7 +110,8 @@ jobs:
       - name: Build Linux AppImage and tar.gz
         run: |
           npm install
-          npx electron-builder --linux AppImage tar.gz --x64 --publish never
+          npx electron-builder --linux AppImage --x64 --publish never
+          tar -czf dist/TypingSpeedTest-Linux-1.0.0-x64.tar.gz -C dist/linux-unpacked .
           ls dist
       - name: Upload Linux builds
         env:
