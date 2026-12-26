@@ -1,14 +1,15 @@
 {
   "name": "typing-speed-test",
   "version": "1.0.0",
-  "description": "Typing speed test web app with Android, Windows and Mac builds",
+  "description": "Typing speed test web app with Android, Windows, Mac and Linux builds",
   "main": "main.js",
   "author": "ShahriarRifat2621128",
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dist:win": "electron-builder --win portable --x64",
-    "dist:mac": "electron-builder --mac dmg --x64 --arm64"
+    "dist:win": "electron-builder --win portable zip --x64",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
+    "dist:linux": "electron-builder --linux AppImage tar.gz --x64"
   },
   "devDependencies": {
     "electron": "^33.2.0",
@@ -18,7 +19,8 @@
     "appId": "com.shahriarrifat.typingspeedtest",
     "productName": "TypingSpeedTest",
     "files": ["index.html", "main.js", "package.json"],
-    "win": { "target": "portable", "artifactName": "TypingSpeedTest-Windows-${version}.exe" },
-    "mac": { "target": "dmg", "category": "public.app-category.education", "artifactName": "TypingSpeedTest-Mac-${version}-${arch}.dmg" }
+    "win": { "target": ["portable", "zip"], "artifactName": "TypingSpeedTest-Windows-${version}" },
+    "mac": { "target": ["dmg", "zip"], "category": "public.app-category.education", "artifactName": "TypingSpeedTest-Mac-${version}-${arch}" },
+    "linux": { "target": ["AppImage", "tar.gz"], "category": "Education", "maintainer": "ShahriarRifat2621128", "artifactName": "TypingSpeedTest-Linux-${version}-${arch}" }
   }
 }
