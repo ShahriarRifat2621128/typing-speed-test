@@ -80,7 +80,7 @@ jobs:
         run: gh release upload v1.0.0 dist/*.exe dist/*.zip --clobber
   mac:
     needs: create-release
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
