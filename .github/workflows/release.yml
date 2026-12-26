@@ -15,7 +15,24 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.0.0 || gh release create v1.0.0 --title "Typing Speed Test v1.0.0" --notes "Download the Android APK, Windows portable EXE, or Mac DMG below. No GitHub login is needed to download from this public release. Live web version: https://shahriarrifat2621128.github.io/typing-speed-test/"
+          gh release view v1.0.0 || gh release create v1.0.0 --title "Typing Speed Test v1.0.0" --notes "Download in any form below: Android APK, Windows EXE/ZIP, Mac DMG/ZIP, Linux AppImage, or the web app ZIP/tar.gz. No GitHub login is needed to download from this public release. Live web version: https://shahriarrifat2621128.github.io/typing-speed-test/"
+  web-zip:
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package web app as ZIP and tar.gz
+        run: |
+          mkdir -p typing-speed-test
+          cp index.html README.md main.js package.json typing-speed-test/
+          zip -r TypingSpeedTest-Web-1.0.0.zip typing-speed-test
+          tar -czf TypingSpeedTest-Web-1.0.0.tar.gz typing-speed-test
+          cp index.html TypingSpeedTest-1.0.0.html
+          ls -lh TypingSpeedTest-*
+      - name: Upload web packages to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 TypingSpeedTest-Web-1.0.0.zip TypingSpeedTest-Web-1.0.0.tar.gz TypingSpeedTest-1.0.0.html --clobber
   android:
     needs: create-release
     runs-on: ubuntu-latest
@@ -51,17 +68,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build Windows portable EXE with Electron
+      - name: Build Windows portable EXE and ZIP with Electron
         shell: bash
         run: |
           npm install
-          npx electron-builder --win portable --x64
+          npx electron-builder --win portable zip --x64
           ls dist
-      - name: Upload Windows build to release
+      - name: Upload Windows builds to release
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v1.0.0 dist/*.exe --clobber
+        run: gh release upload v1.0.0 dist/*.exe dist/*.zip --clobber
   mac:
     needs: create-release
     runs-on: macos-latest
@@ -70,14 +87,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Build Mac DMG with Electron
+      - name: Build Mac DMG and ZIP with Electron
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           npm install
-          npx electron-builder --mac dmg --x64 --arm64
+          npx electron-builder --mac dmg zip --x64 --arm64
           ls dist
-      - name: Upload Mac build to release
+      - name: Upload Mac builds to release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload v1.0.0 dist/*.dmg --clobber
+        run: gh release upload v1.0.0 dist/*.dmg dist/*.zip --clobber
+  linux:
+    needs: create-release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build Linux AppImage and tar.gz with Electron
+        run: |
+          npm install
+          npx electron-builder --linux AppImage tar.gz --x64
+          ls dist
+      - name: Upload Linux builds to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload v1.0.0 dist/*.AppImage dist/*.tar.gz --clobber
